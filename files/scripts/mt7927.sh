@@ -9,7 +9,7 @@ KERNEL_VERSION="$(rpm -q kernel-cachyos-lto --queryformat '%{VERSION}-%{RELEASE}
 
 dnf5 -y install patch
 
-MT7927_VERSION="2.16-1"
+MT7927_VERSION="2.18-2"
 MT7927_DIR="$(mktemp -d /tmp/mt7927-XXXXXXXX)"
 curl -sL -f -o "${MT7927_DIR}/src.tar.gz" \
     "https://github.com/jetm/mediatek-mt7927-dkms/archive/refs/tags/v${MT7927_VERSION}.tar.gz"
