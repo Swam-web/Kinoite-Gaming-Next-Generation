@@ -25,6 +25,11 @@ make -C "/usr/lib/modules/${KERNEL_VERSION}/build" M="${MT7927_DIR}/_build/bluet
 unset CC CXX LD LLVM LLVM_IAS
 
 ## Install the modules (updates/ shadows the in-tree ones)
+## libzstd peut être upgradeée (1.6.0, via clang tiré par kernel-cachyos-lto-devel)
+## pendant que le CLI zstd reste en 1.5.7 : son check strict de version refuse alors
+## de tourner et casse tout modules_install (« mt76.ko.zst ] Error 1 »). Reproduit et
+## validé le 2026-11-28 : resynchroniser le CLI avec la lib avant l'installation.
+dnf5 -y distro-sync zstd libzstd
 make -C "/usr/lib/modules/${KERNEL_VERSION}/build" M="${MT7927_DIR}/_build/mt76" modules_install INSTALL_MOD_PATH= INSTALL_MOD_DIR=updates
 make -C "/usr/lib/modules/${KERNEL_VERSION}/build" M="${MT7927_DIR}/_build/bluetooth" modules_install INSTALL_MOD_PATH= INSTALL_MOD_DIR=updates
 
