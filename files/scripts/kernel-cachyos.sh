@@ -37,7 +37,21 @@ dnf5 versionlock delete kernel kernel-devel kernel-devel-matched kernel-core ker
 ## Install the CachyOS kernel and its headers
 ## (devel pulls clang/lld/make and provides kernel-devel-uname-r for module builds)
 ## --refresh : cf. nvidia.sh — métadonnées en cache vs versions retirées du COPR
-dnf5 -y --refresh install kernel-cachyos-lto kernel-cachyos-lto-devel
+##
+## ÉPINGLÉ (pas de « latest ») : le cron quotidien tire sinon le tout dernier
+## kernel du COPR — le saut majeur 7.3 -> 7.4.0 (publié le 2026-12-21 07:40 UTC)
+## a cassé la chaîne modules compilés (akmod NVIDIA clang + mt7927 v2.18-2
+## rebasé Linux 7.3.5 ; jetm a sorti v2.19-1 « rebase on Linux 7.4 » 12 h après)
+## : runs #85/#86 rouges alors que #75→#84 étaient verts sur le même commit.
+## On fige le dernier couple testé vert (7.3.10 + mt7927 2.18-2 = run #84).
+## Pour monter de version : bump CETTE ligne ET MT7927_VERSION (mt7927.sh)
+## ensemble, en un seul commit, après vérification amont (tag jetm + akmod
+## RPMFusion compatible). NB : si le COPR purge 7.3.10 (~60 j de rétention),
+## le build échouera en « not found » — remonter l'EVR, ne pas relâcher le pin.
+KERNEL_EVR="7.3.10-1.cachyos1.lto.fc45"
+dnf5 -y --refresh install \
+    "kernel-cachyos-lto-${KERNEL_EVR}" \
+    "kernel-cachyos-lto-devel-${KERNEL_EVR}"
 
 ## Lock the kernel packages so nothing replaces them during the rest of the build
 dnf5 versionlock add kernel-cachyos-lto kernel-cachyos-lto-devel
